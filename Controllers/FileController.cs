@@ -28,7 +28,7 @@ public class FileController(IAmazonS3 s3Client) : ControllerBase
         {
             container.Page(page =>
             {
-                page.Size(PageSizes.A4);
+                page.Size(PageSizes.A4.Portrait());
                 page.Margin(2, Unit.Centimetre);
                 page.PageColor(Colors.White);
                 page.DefaultTextStyle(style => style.FontSize(16));
@@ -67,5 +67,26 @@ public class FileController(IAmazonS3 s3Client) : ControllerBase
         await s3Client.PutObjectAsync(putRequest);
 
         return Ok(new { message = "PDF gerado e salvo no S3", fileId = fileId });
+    }
+
+    [HttpGet("{fileId}/link")]
+    public async Task<IActionResult> GetLink([FromRoute] string fileId)
+    {
+        var request = new GetPreSignedUrlRequest
+        {
+            BucketName = _bucketName,
+            Key = fileId,
+            Verb = HttpVerb.GET,
+            Expires = DateTime.UtcNow.AddMinutes(5),
+        };
+
+        var tempUrl = await s3Client.GetPreSignedURLAsync(request);
+
+        return Ok(new
+        {
+            arquivo = fileId,
+            linkDownload = tempUrl,
+            expiresIn = "5 minutos"
+        });
     }
 }

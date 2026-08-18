@@ -15,6 +15,7 @@ services:
     environment:
       - MINIO_ROOT_USER=minioadmin
       - MINIO_ROOT_PASSWORD=minioadmin
+      - MINIO_KMS_SECRET_KEY=minio-default-key:MTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTI=
     volumes:
       - minio_data:/data
       - ./certs:/etc/minio/certs

@@ -1,6 +1,8 @@
 using Amazon.Runtime;
 using Amazon.S3;
+using minio_poc;
 using QuestPDF.Infrastructure;
+using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,7 +18,8 @@ builder.Services.AddSingleton<IAmazonS3>(_ =>
     var config = new AmazonS3Config
     {
         ServiceURL = "https://localhost:9000",
-        ForcePathStyle = true
+        ForcePathStyle = true,
+        HttpClientFactory = new HttpClientFactoryWithUntrustedSSL()
     };
 
     return new AmazonS3Client(credentials, config);
@@ -26,10 +29,14 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
+app.MapOpenApi();
+
+app.MapScalarApiReference(options =>
 {
-    app.MapOpenApi();
-}
+    options.WithTitle("Minio POC")
+        .WithTheme(ScalarTheme.Kepler)
+        .WithDefaultHttpClient(ScalarTarget.CSharp, ScalarClient.HttpClient);
+});
 
 app.UseHttpsRedirection();
 
