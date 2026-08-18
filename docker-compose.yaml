@@ -6,6 +6,8 @@ services:
       - "/data"
       - "--console-address"
       - ":9001"
+      - "--certs-dir"
+      - "/etc/minio/certs"
     container_name: minio-poc
     ports:
       - "9000:9000"
@@ -15,6 +17,7 @@ services:
       - MINIO_ROOT_PASSWORD=minioadmin
     volumes:
       - minio_data:/data
+      - ./certs:/etc/minio/certs
     
 volumes:
   minio_data:
